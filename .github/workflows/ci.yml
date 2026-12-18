@@ -79,7 +79,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
-      - run: docker compose up -d
+      - run: docker compose up -d --wait
+      - run: docker compose cp postgres:/var/lib/postgresql/data/server.crt test/server.crt
       - uses: sfackler/actions/rustup@master
         with:
           version: 1.70.0

@@ -226,6 +226,7 @@ impl EndpointPolicy {
 
     /// The complete, unredacted policy, used only as an in-memory realm key.
     /// Never log it.
+    #[cfg(feature = "runtime")]
     pub(crate) fn key_material(&self) -> String {
         let nodes: Vec<_> = self
             .nodes
@@ -235,12 +236,14 @@ impl EndpointPolicy {
         format!("{:?}|{:?}", nodes, self.dns_suffixes)
     }
 
+    #[cfg(feature = "runtime")]
     pub(crate) fn node(&self, identity: &str) -> Option<&NodeEndpoint> {
         self.nodes.get(&normalize_identity(identity)?)
     }
 
     /// The ports of every suffix that admits `identity` (`None` meaning any
     /// configured seed port); empty when no suffix admits it.
+    #[cfg(feature = "runtime")]
     pub(crate) fn suffix_ports(&self, identity: &str) -> Vec<Option<u16>> {
         let identity = identity.to_ascii_lowercase();
         if identity.parse::<IpAddr>().is_ok() || !is_valid_dns_name(&identity) {
@@ -256,6 +259,7 @@ impl EndpointPolicy {
     }
 }
 
+#[cfg(feature = "runtime")]
 /// How a node is reached once admitted.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct ResolvedEndpoint {
@@ -268,6 +272,7 @@ pub(crate) struct ResolvedEndpoint {
     pub port: u16,
 }
 
+#[cfg(feature = "runtime")]
 impl ResolvedEndpoint {
     pub(crate) fn from_policy(identity: &str, endpoint: &NodeEndpoint, port: u16) -> Option<Self> {
         if let Some(pin) = endpoint.port {

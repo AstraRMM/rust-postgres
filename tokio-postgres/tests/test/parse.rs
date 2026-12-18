@@ -37,6 +37,25 @@ fn settings() {
 }
 
 #[test]
+fn tcp_user_timeout_milliseconds() {
+    for value in [-1, 0, 1, 5000, i32::MAX] {
+        let mut expected = Config::new();
+        expected.connect_timeout(Duration::from_secs(3));
+        if value > 0 {
+            expected.tcp_user_timeout(Duration::from_millis(value as u64));
+        }
+        check(
+            &format!("connect_timeout=3 tcp_user_timeout={value}"),
+            &expected,
+        );
+        check(
+            &format!("postgresql://?connect_timeout=3&tcp_user_timeout={value}"),
+            &expected,
+        );
+    }
+}
+
+#[test]
 fn keepalive_settings() {
     check(
         "keepalives=1 keepalives_idle=15 keepalives_interval=5 keepalives_retries=9",

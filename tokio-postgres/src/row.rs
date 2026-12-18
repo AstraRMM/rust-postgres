@@ -200,6 +200,7 @@ impl Row {
     }
 
     /// The length in bytes of the longest non-NULL field in this row.
+    #[cfg(feature = "runtime")]
     pub(crate) fn max_field_len(&self) -> usize {
         self.ranges
             .iter()

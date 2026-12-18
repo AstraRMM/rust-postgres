@@ -124,11 +124,8 @@ TLS support for postgres and tokio-postgres via openssl.
 
 The test suite requires postgres to be running in the correct configuration. The easiest way to do this is with docker:
 
-1. Install `docker` and `docker-compose`.
-   1. On ubuntu: `sudo apt install docker.io docker-compose`.
-1. Make sure your user has permissions for docker.
-   1. On ubuntu: ``sudo usermod -aG docker $USER``
-1. Change to top-level directory of `rust-postgres` repo.
-1. Run `docker-compose up -d`.
+1. Install Docker with the Compose plugin.
+1. From the repository root, run `docker compose up -d --wait` with a fresh test database.
+1. Copy the test server's public certificate with `docker compose cp postgres:/var/lib/postgresql/data/server.crt test/server.crt`.
 1. Run `cargo test`.
-1. Run `docker-compose stop`.
+1. Run `docker compose down`.
