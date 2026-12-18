@@ -7,6 +7,14 @@ use yb_tokio_postgres::tls::TlsConnect;
 use crate::MakeTlsConnector;
 use crate::TlsConnector;
 
+fn test_connector() -> native_tls::TlsConnector {
+    let cert = std::fs::read("../test/server.crt").unwrap();
+    native_tls::TlsConnector::builder()
+        .add_root_certificate(Certificate::from_pem(&cert).unwrap())
+        .build()
+        .unwrap()
+}
+
 async fn smoke_test<T>(s: &str, tls: T)
 where
     T: TlsConnect<TcpStream>,
@@ -29,12 +37,7 @@ where
 
 #[tokio::test]
 async fn require() {
-    let connector = native_tls::TlsConnector::builder()
-        .add_root_certificate(
-            Certificate::from_pem(include_bytes!("../../test/server.crt")).unwrap(),
-        )
-        .build()
-        .unwrap();
+    let connector = test_connector();
     smoke_test(
         "user=ssl_user dbname=postgres sslmode=require",
         TlsConnector::new(connector, "localhost"),
@@ -44,14 +47,9 @@ async fn require() {
 
 #[tokio::test]
 async fn prefer() {
-    let connector = native_tls::TlsConnector::builder()
-        .add_root_certificate(
-            Certificate::from_pem(include_bytes!("../../test/server.crt")).unwrap(),
-        )
-        .build()
-        .unwrap();
+    let connector = test_connector();
     smoke_test(
-        "user=ssl_user dbname=postgres",
+        "user=ssl_user dbname=postgres sslmode=prefer",
         TlsConnector::new(connector, "localhost"),
     )
     .await;
@@ -59,12 +57,7 @@ async fn prefer() {
 
 #[tokio::test]
 async fn scram_user() {
-    let connector = native_tls::TlsConnector::builder()
-        .add_root_certificate(
-            Certificate::from_pem(include_bytes!("../../test/server.crt")).unwrap(),
-        )
-        .build()
-        .unwrap();
+    let connector = test_connector();
     smoke_test(
         "user=scram_user password=password dbname=postgres sslmode=require",
         TlsConnector::new(connector, "localhost"),
@@ -75,12 +68,7 @@ async fn scram_user() {
 #[tokio::test]
 #[cfg(feature = "runtime")]
 async fn runtime() {
-    let connector = native_tls::TlsConnector::builder()
-        .add_root_certificate(
-            Certificate::from_pem(include_bytes!("../../test/server.crt")).unwrap(),
-        )
-        .build()
-        .unwrap();
+    let connector = test_connector();
     let connector = MakeTlsConnector::new(connector);
 
     let (client, connection) = yb_tokio_postgres::connect(

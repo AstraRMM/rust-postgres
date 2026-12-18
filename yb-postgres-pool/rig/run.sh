@@ -68,6 +68,9 @@ legacy() {
   docker run -d --name legacy-pg -p 5433:5433 -e POSTGRES_PASSWORD=postgres \
     -v "$root/docker/sql_setup.sh:/docker-entrypoint-initdb.d/sql_setup.sh:ro" postgres:14 >/dev/null
   wait_for legacy-pg 120 docker exec legacy-pg psql -U postgres -p 5433 -h localhost -c 'select 1' || return 1
+  docker cp legacy-pg:/var/lib/postgresql/data/server.crt "$root/test/server.crt" || return 1
+  record legacy-tls cargo test --locked -p yb-postgres-native-tls -p yb-postgres-openssl
+  record legacy-no-runtime cargo test --locked -p yb-tokio-postgres --no-default-features
   record legacy-tokio-postgres cargo test -p yb-tokio-postgres --test test
   record legacy-postgres cargo test -p yb-postgres
   docker rm -f legacy-pg >/dev/null

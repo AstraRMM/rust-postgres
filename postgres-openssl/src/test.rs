@@ -43,7 +43,7 @@ async fn prefer() {
     builder.set_ca_file("../test/server.crt").unwrap();
     let ctx = builder.build();
     smoke_test(
-        "user=ssl_user dbname=postgres",
+        "user=ssl_user dbname=postgres sslmode=prefer",
         TlsConnector::new(ctx.configure().unwrap(), "localhost"),
     )
     .await;
@@ -69,10 +69,15 @@ async fn require_channel_binding_err() {
     let connector = TlsConnector::new(ctx.configure().unwrap(), "localhost");
 
     let stream = TcpStream::connect("127.0.0.1:5433").await.unwrap();
-    let builder = "user=pass_user password=password dbname=postgres channel_binding=require"
-        .parse::<yb_tokio_postgres::Config>()
-        .unwrap();
-    builder.connect_raw(stream, connector).await.err().unwrap();
+    let builder =
+        "user=pass_user password=password dbname=postgres sslmode=require channel_binding=require"
+            .parse::<yb_tokio_postgres::Config>()
+            .unwrap();
+    let error = builder.connect_raw(stream, connector).await.err().unwrap();
+    assert_eq!(
+        error.into_source().unwrap().to_string(),
+        "server did not use channel binding"
+    );
 }
 
 #[tokio::test]
@@ -81,7 +86,7 @@ async fn require_channel_binding_ok() {
     builder.set_ca_file("../test/server.crt").unwrap();
     let ctx = builder.build();
     smoke_test(
-        "user=scram_user password=password dbname=postgres channel_binding=require",
+        "user=scram_user password=password dbname=postgres sslmode=require channel_binding=require",
         TlsConnector::new(ctx.configure().unwrap(), "localhost"),
     )
     .await;
