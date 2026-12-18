@@ -452,6 +452,7 @@ impl Error {
 
     /// Whether this is a client-side configuration error, such as a password
     /// the server asked for but the configuration does not have.
+    #[cfg(feature = "runtime")]
     pub(crate) fn is_client_config(&self) -> bool {
         self.0.kind == Kind::Config
     }
@@ -495,6 +496,7 @@ impl Error {
 
     /// Whether the TLS failure behind this error is attributable to the
     /// server's endpoint (see `TlsFailure::with_peer_fault`).
+    #[cfg(feature = "runtime")]
     pub(crate) fn tls_peer_fault(&self) -> bool {
         let mut source: Option<&(dyn error::Error + 'static)> = self.source();
         while let Some(err) = source {

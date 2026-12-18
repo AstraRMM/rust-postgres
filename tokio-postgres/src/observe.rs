@@ -1159,6 +1159,7 @@ pub fn __negotiation_is_encrypted(writes: &[&[u8]], reads: &[&[u8]]) -> bool {
     negotiation == Negotiation::Tls
 }
 
+#[cfg(feature = "runtime")]
 /// Byte accounting for one runtime socket. The plaintext/encrypted split
 /// follows the protocol: a socket is encrypted from the byte after the
 /// server's `S` answer to an `SSLRequest`. A socket is counted as opened,
@@ -1170,6 +1171,7 @@ pub(crate) struct SocketObservation {
     counted: bool,
 }
 
+#[cfg(feature = "runtime")]
 impl SocketObservation {
     pub(crate) fn new() -> SocketObservation {
         let role = match current_class() {

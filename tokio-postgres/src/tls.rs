@@ -236,6 +236,7 @@ pub struct TlsFailure {
     kind: TlsFailureKind,
     detail: Cow<'static, str>,
     endpoint: Option<EndpointLabel>,
+    #[cfg(feature = "runtime")]
     peer_fault: bool,
 }
 
@@ -245,6 +246,7 @@ impl TlsFailure {
             kind,
             detail: detail.into(),
             endpoint: None,
+            #[cfg(feature = "runtime")]
             peer_fault: false,
         }
     }
@@ -252,13 +254,14 @@ impl TlsFailure {
     /// Marks a generic handshake failure as caused by the server's endpoint
     /// (the connection dropped, or the server sent something invalid), as
     /// opposed to a local error or an ambiguous alert from the server.
-    #[cfg_attr(not(feature = "rustls"), allow(dead_code))]
+    #[cfg(feature = "rustls")]
     pub(crate) fn with_peer_fault(mut self) -> TlsFailure {
         self.peer_fault = true;
         self
     }
 
     /// Whether [`with_peer_fault`](Self::with_peer_fault) applies.
+    #[cfg(feature = "runtime")]
     pub(crate) fn peer_fault(&self) -> bool {
         self.peer_fault
     }
